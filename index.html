@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<body>
+    <div class="login">
+    <input type="email" placeholder="Введите email" id='email'>  
+    <input type="text" placeholder="Введите логин" id='login'>
+    <input type="passowrd" placeholder="Введите pisiword" id='pass'>
+    <input type="tel" placeholder="Введите номер телефона" id='phone'>
+    <input type="date" placeholder="дата рождения" id='birthday'>
+    <button onclick="CreateAkk()">Создать</button>
+    <a href="/login"> Войти в аккаунт</a>
+</div>
+
+
+</body>
+
+
+<style>
+    .login {
+  max-width: 400px;
+  margin: 50px auto;
+  padding: 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login input {
+  width: 100%;
+  padding: 15px 20px;
+  margin-bottom: 20px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 16px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.login input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  transform: translateY(-2px);
+}
+
+.login button {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(to right, #ff7e5f, #feb47b);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 126, 95, 0.3);
+}
+
+.login button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(255, 126, 95, 0.4);
+}
+
+.login button:active {
+  transform: translateY(-1px);
+}
+
+</style>
+
+
+
+
+
+<script>
+
+async function CreateAkk() {
+    let obj = {}
+    let param = ['email','login','pass','phone','birthday']
+    for (let i = 0; i < param.length; i++) {
+        const element = param[i];
+        obj[element] = document.getElementById(element).value || 'null'
+    }
+    console.log(obj)
+
+    const responce = await fetch('http://localhost:3000/create', {
+        method:'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(obj)
+    })
+    if (!responce.ok) {
+        throw new Error('оШИБКА СеТи');
+    }
+    let data = responce.json();
+    console.log(data)
+    }
+
+
+
+
+
+
+
+</script>

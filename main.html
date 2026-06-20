@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Глобальная Обнова v2.0</title>
+    <!-- Подключаем шрифт для кода -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Базовые стили и сброс --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Fira Code', monospace;
+        }
+        body {
+            background-color: #0d1117; /* Темно-синий фон */
+            color: #c9d1d9; /* Светло-серый текст */
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M448 80v352c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h352c26.5 0 48 21.5 48 48zm-48 32H64V96l288 192 288-192z"/></svg>'), auto;
+        }
+
+        /* --- Терминал --- */
+        .terminal-window {
+            position: relative;
+            width: 90vw;
+            max-width: 1000px;
+            min-height: 80vh;
+            background-color: #161b22;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+            overflow: hidden;
+            display: grid;
+            gap: 10px;
+            padding: 20px;
+        }
+
+        /* --- Заголовок окна (как в Windows/Mac) --- */
+        .window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2e343e;
+        }
+        .window-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .window-controls button {
+            background: none;
+            border: none;
+            color: #61dafb;
+            font-size: 1.2rem;
+            margin-left: 8px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .window-controls button:hover { transform: scale(1.1); }
+
+        /* --- Консоль (вывод текста) --- */
+        .console-output {
+            flex-grow: 1;
+            background-color: #0d1117;
+            border: 1px solid #2e343e;
+            border-radius: 5px;
+            padding: 15px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.4em;
+            min-height: 400px;
+            scrollbar-width: thin;
+            scrollbar-color: #61dafb #161b22;
+        }
+        .console-output::-webkit-scrollbar { width: 8px; }
+        .console-output::-webkit-scrollbar-track { background: #161b22; }
+        .console-output::-webkit-scrollbar-thumb { background-color: #61dafb; border-radius: 4px; }
+
+        /* --- Поле ввода команд --- */
+        .input-area {
+            display: flex;
+            align-items: center;
+            background-color: #161b22;
+            border: 1px solid #2e343e;
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+        .prompt {
+            color: #ff9800;
+            margin-right: 5px;
+        }
+        input[type="text"] {
+            flex-grow: 1;
+            background-color: transparent;
+            border: none;
+            outline: none;
+            color: inherit;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        input:focus {
+            caret-color: #61dafb;
+        }
+
+        /* --- Анимация мигающего курсора ---
+           ПХПХПХ - это звук печати, визуализируем его через анимацию */
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #61dafb; }
+        }
+        .blink-caret::after {
+            content: '';
+            display: inline-block;
+            width: 2px;
+            animation: blink-caret 1s step-end infinite;
+            border-left: 2px solid #61dafb;
+        }
+        
+        /* --- Пасхалка: падение ошибки (Error Rain) ---
+           ХАХАХАХА - это реакция на баг, визуализируем её падением ошибок */
+        @keyframes error-fall {
+            0% { opacity: 0; transform: translateY(-100px) rotateX(0deg); }
+            100% { opacity: 1; transform: translateY(100vh) rotateX(90deg); }
+        }
+        .error-drop {
+            position: absolute;
+            color: red;
+            font-weight: bold;
+            user-select: none;
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation: error-fall var(--fall-time) linear forwards;
+            left: calc(var(--left) * 1%);
+            font-size: clamp(12px, 5vw, 24px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="terminal-window">
+        <div class="window-header">
+            <span class="window-title">DEBUG_CONSOLE.exe</span>
+            <div class="window-controls">
+                <button onclick="minimize()">_</button>
+                <button onclick="maximize()">□</button>
+                <button onclick="closeWindow()">✕</button>
+            </div>
+        </div>
+
+        <div id="output" class="console-output">
+            <span>> Глобальное обновление запущено...</span><br>
+            <span>[INFO] Система готова к хаосу.</span><br>
+            <span>[WARN] Уровень сарказма повышен до 9000.</span><br>
+            <span>[ERROR] Обнаружен главный разработчик. Инициирую протокол "Отладка дедлайна"...</span><br>
+        </div>
+
+        <div class="input-area">
+            <span class="prompt">></span>
+            <input type="text" id="commandInput" autofocus placeholder="Введите команду (например, help)">
+            <span class="blink-caret"></span>
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const commandInput = document.getElementById('commandInput');
+
+        // Функция для вывода текста в консоль
+        function print(text) {
+            const span = document.createElement('span');
+            span.textContent = text;
+            output.appendChild(span);
+            output.appendChild(document.createElement('br'));
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // Функция для запуска дождя из ошибок (Пасхалка)
+        function startErrorRain() {
+            for(let i = 0; i < 50; i++) {
+                const errorText = ["NullPointerException", "Syntax Error", "Segmentation Fault", "Stack Overflow"];
+                const errorSpan = document.createElement('span');
+                errorSpan.classList.add('error-drop');
+                
+                // Генерируем случайное время падения и позицию слева
+                const fallTime = Math.random() * 10 + 5 + 's'; // от 5 до 15 секунд
+                const leftPos = Math.floor(Math.random() * 100);
+                
+                errorSpan.style.setProperty('--fall-time', fallTime);
+                errorSpan.style.setProperty('--left', leftPos);
+                errorSpan.textContent = errorText[Math.floor(Math.random() * errorText.length)];
+                
+                document.body.appendChild(errorSpan);
+                
+                // Удаляем элемент после анимации, чтобы не засорять DOM
+                setTimeout(() => errorSpan.remove(), fallTime.replace('s','') * 1000);
+            }
+        }
+
+        // Обработка введенных команд
+        commandInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && commandInput.value.trim()) {
+                const cmd = commandInput.value.toLowerCase().trim();
+                print(`> ${cmd}`); // Эхо команды
+
+                switch(cmd) {
+                    case 'help':
+                        print("Доступные команды:");
+                        print("- help : показать эту справку");
+                        print("- status : проверить статус обновления");
+                        print("- fix_bug : попытаться пофиксить баг");
+                        print("- deploy_to_prod : деплой на продакшн");
+                        break;
+                    case 'status':
+                        print("[STATUS] Обновление на 67%. Осталось 1 час 52 минуты.");
+                        print("[WARNING] Кофе в кофемашине заканчивается...");
+                        break;
+                    case 'fix_bug':
+                        print("[ACTION] Запускаю дебаггер...");
+                        setTimeout(() => {
+                            print("[SUCCESS] Баг успешно проигнорирован!");
+                            print("[NOTE] Фича теперь считается экспериментальной.");
+                        }, 1000);
+                        break;
+                    case 'deploy_to_prod':
+                        print("[CRITICAL] Вы уверены? Ввод 'yes' для подтверждения.");
+                        break;
+                    case 'yes':
+                        print("[SYSTEM] Ну вы сами напросились...");
+                        setTimeout(() => {
+                            print("[BOOM] Прод упал. Спасибо за работу!");
+                            // Вызываем дождь из ошибок как реакцию на крах прода
+                            startErrorRain();
+                        }, 1500);
+                        break;
+                    default:
+                        print(`[ERROR] Неизвестная команда '${cmd}'. Попробуйте 'help'.`);
+                        break;
+                }
+                commandInput.value = ''; // Очищаем поле ввода
+            }
+        });
+
+        // Функции для кнопок заголовка (для красоты)
+        function minimize() { alert('Функция минимизации недоступна. Работай давай!'); }
+        function maximize() { alert('Функция максимизации недоступна. Ты и так уже в работе по уши.'); }
+        function closeWindow() { window.close(); } // Попытка закрыть окно
+
+    </script>
+</body>
+</html>
